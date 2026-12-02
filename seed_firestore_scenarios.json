@@ -1,261 +1,421 @@
 {
   "scenarios": [
     {
-      "id": "scn_nominal_sf",
-      "title": "Scenario 1: Nominal Morning Operation (San Francisco Temperate)",
-      "climate": "TMY3 San Francisco (19.5 °C Outdoor)",
+      "id": "ac_nominal_economizer",
+      "title": "Scenario 1: Mild Temperate Part-Load + Economizer Cooling (19.5 °C)",
+      "climate": "TMY3 Temperate (19.5 °C OAT / 52% RH)",
       "tariff_tier": "Mid-Peak ($0.16 / kWh)",
+      "operating_state": "S1_ECONOMIZER",
+      "operating_state_label": "S1: Economizer + Part-Load Chiller",
+      "stability_status": "STABLE",
+      "severity": "Normal",
       "kpis": {
-        "total_load_kw": 54.2,
-        "baseline_load_kw": 63.8,
-        "fleet_health_pct": 97.4,
-        "energy_savings_pct": 15.0,
-        "peak_shaved_pct": 12.1,
-        "pmv_variance": 0.014,
-        "piae_f1_pct": 94.2,
-        "physics_residual_pct": 0.8
+        "ac_power_kw": 38.4,
+        "baseline_ac_kw": 48.2,
+        "cooling_tons": 51.0,
+        "cop": 4.67,
+        "rated_cop": 5.10,
+        "chw_supply_c": 7.2,
+        "chw_return_c": 12.6,
+        "chw_delta_t_c": 5.4,
+        "energy_savings_pct": 20.3,
+        "pmv_variance": 0.011,
+        "physics_residual_pct": 0.9,
+        "piae_f1_pct": 95.4
+      },
+      "ac_matrix": [
+        { "metric": "Evaporator Leaving CHW Temp (CHWST)", "value": "7.2 °C", "expected": "6.5 – 8.0 °C", "deviation": "+0.2 °C", "status": "Normal" },
+        { "metric": "Chilled Water Loop ΔT (CHWRT − CHWST)", "value": "5.4 °C", "expected": "4.8 – 6.2 °C", "deviation": "0.0 °C", "status": "Normal" },
+        { "metric": "Condenser Approach Temp (T_cond − T_cwr)", "value": "2.1 °C", "expected": "1.8 – 2.8 °C", "deviation": "-0.1 °C", "status": "Normal" },
+        { "metric": "Compressor Discharge Superheat", "value": "14.8 °C", "expected": "12.0 – 18.0 °C", "deviation": "+0.3 °C", "status": "Normal" },
+        { "metric": "Liquid Line Subcooling", "value": "6.2 °C", "expected": "5.0 – 7.5 °C", "deviation": "0.0 °C", "status": "Normal" },
+        { "metric": "AHU-1 Supply Air Temp (SAT)", "value": "13.4 °C", "expected": "12.8 – 14.2 °C", "deviation": "+0.1 °C", "status": "Normal" },
+        { "metric": "AHU-1 Supply Fan VFD Speed", "value": "58 %", "expected": "45 – 75 %", "deviation": "Nominal", "status": "Normal" },
+        { "metric": "Condenser Saturated Pressure", "value": "892 kPa", "expected": "850 – 980 kPa", "deviation": "-12 kPa", "status": "Normal" }
+      ],
+      "stability": {
+        "damping_ratio": 0.86,
+        "settling_min": 6.5,
+        "cycles_per_hr": 1.2,
+        "hunting_pct": 1.8,
+        "lyapunov_margin_pct": 96.0,
+        "error_series_min": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60],
+        "chw_error_c": [0.45, 0.24, 0.10, 0.04, 0.01, 0.0, -0.01, 0.0, 0.0, 0.0],
+        "valve_travel_pct": [42, 46, 48, 48, 48, 48, 48, 48, 48, 48]
       },
       "load_profile": {
         "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
-        "baseline_kw": [42, 56, 64, 68, 71, 69, 54, 38],
-        "controlled_kw": [39, 49, 54, 58, 60, 58, 47, 35],
-        "grid_cap_kw": 75
+        "baseline_kw": [28, 38, 45, 51, 54, 52, 41, 29],
+        "controlled_kw": [24, 31, 36, 40, 42, 40, 33, 25],
+        "cap_kw": 65
       },
       "pmv_zones": [
-        { "zone": "Zone 1 (South)", "pmv": 0.14 },
-        { "zone": "Zone 2 (East)", "pmv": 0.08 },
-        { "zone": "Zone 3 (North)", "pmv": -0.05 },
-        { "zone": "Zone 4 (West)", "pmv": 0.11 },
-        { "zone": "Zone 5 (Core)", "pmv": -0.02 }
+        { "zone": "Z1 South", "pmv": 0.12 },
+        { "zone": "Z2 East", "pmv": 0.07 },
+        { "zone": "Z3 North", "pmv": -0.04 },
+        { "zone": "Z4 West", "pmv": 0.09 },
+        { "zone": "Z5 Core", "pmv": -0.02 }
       ],
       "shap_attributions": [
-        { "feature": "Outdoor Air Temp (OAT)", "phi": 0.18 },
-        { "feature": "Chilled Water Flow (FE)", "phi": 0.12 },
-        { "feature": "AHU Damper Pos (OAD)", "phi": 0.09 },
-        { "feature": "Elevator Motor Load", "phi": 0.06 }
+        { "feature": "Outdoor Air Temp (OAT)", "phi": 0.15 },
+        { "feature": "AHU Economizer Damper (OAD)", "phi": 0.11 },
+        { "feature": "Chilled Water Flow (GPM)", "phi": 0.08 },
+        { "feature": "Supply Fan VFD Speed", "phi": 0.05 }
       ],
-      "diagnosis_summary": "All electromechanical assets operating inside thermodynamic conservation manifold (Residual = 0.8%). Zero active faults."
+      "diagnosis_summary": "AC Plant inside ideal thermodynamic & closed-loop stability manifold (COP 4.67, Residual 0.9%, Zero hunting).",
+      "expected_response": "Free-cooling economizer holds outdoor damper at 70% while chiller operates smoothly in unloaded VFD modulation."
     },
     {
-      "id": "scn_chiller_fouling",
-      "title": "Scenario 2: Peak Tariff + Chiller Condenser Fouling (Chicago Summer)",
-      "climate": "TMY3 Chicago Extreme (34.8 °C Outdoor)",
+      "id": "ac_condenser_fouling",
+      "title": "Scenario 2: Extreme Summer + Chiller Condenser Fouling (36.0 °C)",
+      "climate": "TMY3 Summer Peak (36.0 °C OAT / 44% RH)",
       "tariff_tier": "On-Peak Surge ($0.34 / kWh)",
+      "operating_state": "S4_DERATED",
+      "operating_state_label": "S4: Fault-Derated + Peak Cap",
+      "stability_status": "WATCH",
+      "severity": "Warning",
       "kpis": {
-        "total_load_kw": 74.5,
-        "baseline_load_kw": 96.4,
-        "fleet_health_pct": 78.6,
+        "ac_power_kw": 62.8,
+        "baseline_ac_kw": 84.5,
+        "cooling_tons": 76.0,
+        "cop": 3.55,
+        "rated_cop": 4.95,
+        "chw_supply_c": 7.6,
+        "chw_return_c": 12.1,
+        "chw_delta_t_c": 4.5,
         "energy_savings_pct": 18.4,
-        "peak_shaved_pct": 22.7,
-        "pmv_variance": 0.029,
-        "piae_f1_pct": 93.4,
-        "physics_residual_pct": 25.2
+        "pmv_variance": 0.026,
+        "physics_residual_pct": 25.2,
+        "piae_f1_pct": 93.8
+      },
+      "ac_matrix": [
+        { "metric": "Evaporator Leaving CHW Temp (CHWST)", "value": "7.6 °C", "expected": "6.5 – 8.0 °C", "deviation": "+0.6 °C", "status": "Normal" },
+        { "metric": "Chilled Water Loop ΔT (CHWRT − CHWST)", "value": "4.5 °C", "expected": "4.8 – 6.2 °C", "deviation": "-0.3 °C", "status": "Watch" },
+        { "metric": "Condenser Approach Temp (T_cond − T_cwr)", "value": "5.7 °C", "expected": "1.8 – 2.8 °C", "deviation": "+3.4 °C", "status": "Alarm" },
+        { "metric": "Compressor Discharge Superheat", "value": "24.2 °C", "expected": "12.0 – 18.0 °C", "deviation": "+6.2 °C", "status": "Alarm" },
+        { "metric": "Liquid Line Subcooling", "value": "4.1 °C", "expected": "5.0 – 7.5 °C", "deviation": "-0.9 °C", "status": "Watch" },
+        { "metric": "AHU-1 Supply Air Temp (SAT)", "value": "13.9 °C", "expected": "12.8 – 14.2 °C", "deviation": "+0.4 °C", "status": "Normal" },
+        { "metric": "Cooling Tower Fan VFD Speed", "value": "98 %", "expected": "60 – 90 %", "deviation": "+8 % Saturated", "status": "Watch" },
+        { "metric": "Condenser Saturated Pressure", "value": "1348 kPa", "expected": "950 – 1140 kPa", "deviation": "+208 kPa", "status": "Alarm" }
+      ],
+      "stability": {
+        "damping_ratio": 0.64,
+        "settling_min": 14.0,
+        "cycles_per_hr": 1.8,
+        "hunting_pct": 5.4,
+        "lyapunov_margin_pct": 74.0,
+        "error_series_min": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60],
+        "chw_error_c": [0.95, 0.58, -0.22, 0.25, -0.08, 0.11, 0.03, 0.02, 0.01, 0.01],
+        "valve_travel_pct": [68, 76, 71, 75, 73, 74, 74, 74, 74, 74]
       },
       "load_profile": {
         "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
-        "baseline_kw": [48, 64, 78, 88, 96, 94, 72, 50],
-        "controlled_kw": [46, 61, 69, 73, 74.5, 74.0, 62, 46],
-        "grid_cap_kw": 75
+        "baseline_kw": [42, 58, 72, 81, 84.5, 83, 66, 46],
+        "controlled_kw": [39, 51, 59, 62.4, 62.8, 62.5, 54, 41],
+        "cap_kw": 65
       },
       "pmv_zones": [
-        { "zone": "Zone 1 (South)", "pmv": 0.28 },
-        { "zone": "Zone 2 (East)", "pmv": 0.19 },
-        { "zone": "Zone 3 (North)", "pmv": -0.01 },
-        { "zone": "Zone 4 (West)", "pmv": 0.24 },
-        { "zone": "Zone 5 (Core)", "pmv": 0.04 }
+        { "zone": "Z1 South", "pmv": 0.27 },
+        { "zone": "Z2 East", "pmv": 0.18 },
+        { "zone": "Z3 North", "pmv": -0.02 },
+        { "zone": "Z4 West", "pmv": 0.24 },
+        { "zone": "Z5 Core", "pmv": 0.04 }
       ],
       "shap_attributions": [
-        { "feature": "Leaving Condenser Water Temp (TCO)", "phi": 0.42 },
-        { "feature": "Condenser Refrigerant Press (PC)", "phi": 0.31 },
-        { "feature": "Compressor Motor Power (POW)", "phi": 0.16 },
-        { "feature": "Entering Condenser Temp (TCI)", "phi": 0.05 }
+        { "feature": "Condenser Approach ΔT", "phi": 0.44 },
+        { "feature": "Condenser Sat. Pressure", "phi": 0.31 },
+        { "feature": "Compressor kW / Ton", "phi": 0.17 },
+        { "feature": "Cooling Tower Fan VFD", "phi": 0.08 }
       ],
-      "diagnosis_summary": "PI-AE Flagged Condenser Tube Fouling (CF): Approach temperature +3.2 °C above thermodynamic equilibrium; Tier-2 peak shedding active."
+      "diagnosis_summary": "Condenser tube scale increases head pressure (+208 kPa) & approach ΔT (+3.4 °C). MPC derates compressor FLA to hold AC draw under 65 kW cap.",
+      "expected_response": "At 36 °C OAT, clean condenser approach should stay ≤ 2.8 °C with COP ≥ 4.8. MPC resets CHWSP to 7.6 °C and boosts cooling tower airflow."
     },
     {
-      "id": "scn_elevator_bearing",
-      "title": "Scenario 3: Traction Elevator Bearing Fatigue + Inrush Spike (12-Story Peak)",
-      "climate": "TMY3 San Francisco (22.0 °C Outdoor)",
+      "id": "ac_ahu_stuck_damper",
+      "title": "Scenario 3: Humid Peak + AHU Outdoor Damper Stuck 90% Open",
+      "climate": "TMY3 Tropical Humid (34.5 °C OAT / 78% RH)",
       "tariff_tier": "On-Peak ($0.34 / kWh)",
+      "operating_state": "S3_PEAK_SHED",
+      "operating_state_label": "S3: Peak Shedding + Coil Overload",
+      "stability_status": "WATCH",
+      "severity": "Warning",
       "kpis": {
-        "total_load_kw": 68.1,
-        "baseline_load_kw": 87.3,
-        "fleet_health_pct": 72.4,
-        "energy_savings_pct": 16.2,
-        "peak_shaved_pct": 22.0,
-        "pmv_variance": 0.018,
-        "piae_f1_pct": 92.9,
-        "physics_residual_pct": 19.6
-      },
-      "load_profile": {
-        "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
-        "baseline_kw": [44, 79, 68, 87, 74, 76, 82, 43],
-        "controlled_kw": [42, 66, 60, 68.1, 64, 65, 67, 40],
-        "grid_cap_kw": 75
-      },
-      "pmv_zones": [
-        { "zone": "Zone 1 (South)", "pmv": 0.17 },
-        { "zone": "Zone 2 (East)", "pmv": 0.10 },
-        { "zone": "Zone 3 (North)", "pmv": -0.04 },
-        { "zone": "Zone 4 (West)", "pmv": 0.12 },
-        { "zone": "Zone 5 (Core)", "pmv": 0.01 }
-      ],
-      "shap_attributions": [
-        { "feature": "Lateral Guide-Rail Vibration (acc_x)", "phi": 0.48 },
-        { "feature": "Traction Motor Current (I_phase)", "phi": 0.29 },
-        { "feature": "2X Bearing FFT Harmonic", "phi": 0.15 },
-        { "feature": "Door Motor Cycle Load", "phi": 0.08 }
-      ],
-      "diagnosis_summary": "Traction Sheave Bearing Spall + 45A Door Inrush Surge detected in 1.2s (MAD Z=4.8). Tier-3 Elevator Eco-Dispatch engaged (a_z <= 0.7 m/s^2)."
-    },
-    {
-      "id": "scn_ahu_equity",
-      "title": "Scenario 4: AHU Stuck Damper + Comfort Equity Balancing (Chennai Tropical)",
-      "climate": "TMY3 Chennai Hot-Humid (36.2 °C Outdoor)",
-      "tariff_tier": "On-Peak ($0.34 / kWh)",
-      "kpis": {
-        "total_load_kw": 71.8,
-        "baseline_load_kw": 91.5,
-        "fleet_health_pct": 81.0,
+        "ac_power_kw": 60.4,
+        "baseline_ac_kw": 79.2,
+        "cooling_tons": 72.5,
+        "cop": 4.21,
+        "rated_cop": 5.00,
+        "chw_supply_c": 6.4,
+        "chw_return_c": 12.9,
+        "chw_delta_t_c": 6.5,
         "energy_savings_pct": 17.1,
-        "peak_shaved_pct": 21.5,
         "pmv_variance": 0.024,
-        "piae_f1_pct": 93.8,
-        "physics_residual_pct": 22.1
+        "physics_residual_pct": 22.1,
+        "piae_f1_pct": 93.4
+      },
+      "ac_matrix": [
+        { "metric": "Evaporator Leaving CHW Temp (CHWST)", "value": "6.4 °C", "expected": "6.5 – 8.0 °C", "deviation": "-0.1 °C", "status": "Normal" },
+        { "metric": "Chilled Water Loop ΔT (CHWRT − CHWST)", "value": "6.5 °C", "expected": "4.8 – 6.2 °C", "deviation": "+0.3 °C", "status": "Watch" },
+        { "metric": "AHU Mixed Air Temp (MAT)", "value": "31.2 °C", "expected": "25.0 – 27.0 °C", "deviation": "+4.8 °C", "status": "Alarm" },
+        { "metric": "AHU Cooling Coil Valve (CCV)", "value": "99 %", "expected": "45 – 82 %", "deviation": "Saturated", "status": "Alarm" },
+        { "metric": "Outdoor Air Damper Feedback (OAD)", "value": "90 % (Stuck)", "expected": "15 – 25 % Min OA", "deviation": "+65 % OA", "status": "Alarm" },
+        { "metric": "AHU-1 Supply Air Temp (SAT)", "value": "14.6 °C", "expected": "12.8 – 14.2 °C", "deviation": "+0.4 °C", "status": "Watch" },
+        { "metric": "AHU-1 Supply Fan VFD Speed", "value": "88 %", "expected": "55 – 80 %", "deviation": "+8 %", "status": "Watch" },
+        { "metric": "Zone Relative Humidity Avg", "value": "64 %", "expected": "45 – 55 %", "deviation": "+9 % RH", "status": "Watch" }
+      ],
+      "stability": {
+        "damping_ratio": 0.58,
+        "settling_min": 18.0,
+        "cycles_per_hr": 2.1,
+        "hunting_pct": 6.8,
+        "lyapunov_margin_pct": 71.0,
+        "error_series_min": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60],
+        "chw_error_c": [0.85, 0.52, 0.34, -0.18, 0.21, -0.09, 0.08, 0.03, 0.02, 0.01],
+        "valve_travel_pct": [88, 99, 97, 99, 98, 99, 99, 99, 99, 99]
       },
       "load_profile": {
         "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
-        "baseline_kw": [52, 68, 81, 89, 91.5, 90, 77, 58],
-        "controlled_kw": [49, 62, 69, 71, 71.8, 71.5, 65, 52],
-        "grid_cap_kw": 75
+        "baseline_kw": [44, 59, 70, 77, 79.2, 78, 66, 48],
+        "controlled_kw": [41, 52, 58, 60.1, 60.4, 60.0, 53, 43],
+        "cap_kw": 65
       },
       "pmv_zones": [
-        { "zone": "Zone 1 (South)", "pmv": 0.26 },
-        { "zone": "Zone 2 (East)", "pmv": 0.21 },
-        { "zone": "Zone 3 (North)", "pmv": 0.05 },
-        { "zone": "Zone 4 (West)", "pmv": 0.23 },
-        { "zone": "Zone 5 (Core)", "pmv": 0.02 }
+        { "zone": "Z1 South", "pmv": 0.26 },
+        { "zone": "Z2 East", "pmv": 0.21 },
+        { "zone": "Z3 North", "pmv": 0.05 },
+        { "zone": "Z4 West", "pmv": 0.23 },
+        { "zone": "Z5 Core", "pmv": 0.03 }
       ],
       "shap_attributions": [
-        { "feature": "Mixed Air Temperature (MAT)", "phi": 0.45 },
-        { "feature": "Outdoor Air Damper Cmd (OAD)", "phi": 0.30 },
-        { "feature": "Cooling Coil Valve (CCV)", "phi": 0.17 },
-        { "feature": "Supply Fan Static Pressure", "phi": 0.08 }
+        { "feature": "Mixed Air Temp (MAT)", "phi": 0.46 },
+        { "feature": "Outdoor Damper Pos (OAD)", "phi": 0.31 },
+        { "feature": "Cooling Coil Valve (CCV)", "phi": 0.16 },
+        { "feature": "Space Latent Humidity", "phi": 0.07 }
       ],
-      "diagnosis_summary": "AHU Enthalpy Residual Violated (Damper stuck at 95% open). Inclusive Comfort Equity Balancer clamped PMV range <= 0.24 across perimeter zones."
+      "diagnosis_summary": "AHU Enthalpy Residual Violated (22.1%): Stuck 90% OAD ingests hot humid outdoor air, saturating cooling coil valve at 99%.",
+      "expected_response": "Minimum outdoor damper should hold at 20%, keeping MAT <= 26.5 °C and CCV around 68% open."
+    },
+    {
+      "id": "ac_refrigerant_hunting",
+      "title": "Scenario 4: Refrigerant Undercharge + EXV Hunting Instability",
+      "climate": "TMY3 Hot Dry (33.2 °C OAT / 28% RH)",
+      "tariff_tier": "Mid-Peak ($0.16 / kWh)",
+      "operating_state": "S4_DERATED",
+      "operating_state_label": "S4: Stability Watch (EXV Hunting)",
+      "stability_status": "UNSTABLE_WATCH",
+      "severity": "Critical",
+      "kpis": {
+        "ac_power_kw": 56.2,
+        "baseline_ac_kw": 68.0,
+        "cooling_tons": 58.0,
+        "cop": 3.63,
+        "rated_cop": 5.05,
+        "chw_supply_c": 8.4,
+        "chw_return_c": 11.8,
+        "chw_delta_t_c": 3.4,
+        "energy_savings_pct": 11.2,
+        "pmv_variance": 0.033,
+        "physics_residual_pct": 28.6,
+        "piae_f1_pct": 94.1
+      },
+      "ac_matrix": [
+        { "metric": "Evaporator Leaving CHW Temp (CHWST)", "value": "8.4 °C", "expected": "6.5 – 8.0 °C", "deviation": "+0.9 °C", "status": "Watch" },
+        { "metric": "Chilled Water Loop ΔT (CHWRT − CHWST)", "value": "3.4 °C", "expected": "4.8 – 6.2 °C", "deviation": "-1.4 °C", "status": "Alarm" },
+        { "metric": "Evaporator Suction Superheat", "value": "13.6 °C", "expected": "4.0 – 7.0 °C", "deviation": "+6.6 °C", "status": "Alarm" },
+        { "metric": "Liquid Line Subcooling", "value": "1.3 °C", "expected": "5.0 – 7.5 °C", "deviation": "-3.7 °C", "status": "Alarm" },
+        { "metric": "Electronic Expansion Valve (EXV) Swing", "value": "±18.5 %", "expected": "±3.0 %", "deviation": "Oscillating", "status": "Alarm" },
+        { "metric": "Evaporator Suction Pressure", "value": "295 kPa", "expected": "360 – 430 kPa", "deviation": "-65 kPa", "status": "Alarm" },
+        { "metric": "AHU-1 Supply Air Temp (SAT)", "value": "15.1 °C", "expected": "12.8 – 14.2 °C", "deviation": "+0.9 °C", "status": "Watch" },
+        { "metric": "Compressor Short-Cycle Rate", "value": "5.2 / hr", "expected": "≤ 2.5 / hr", "deviation": "2.1x High", "status": "Alarm" }
+      ],
+      "stability": {
+        "damping_ratio": 0.34,
+        "settling_min": 42.0,
+        "cycles_per_hr": 5.2,
+        "hunting_pct": 18.5,
+        "lyapunov_margin_pct": 46.0,
+        "error_series_min": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60],
+        "chw_error_c": [1.10, -0.75, 0.88, -0.62, 0.72, -0.49, 0.56, -0.35, 0.31, -0.22],
+        "valve_travel_pct": [45, 82, 39, 79, 43, 76, 46, 72, 50, 68]
+      },
+      "load_profile": {
+        "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
+        "baseline_kw": [38, 49, 58, 65, 68, 67, 54, 40],
+        "controlled_kw": [36, 46, 52, 55, 56.2, 55.8, 48, 37],
+        "cap_kw": 65
+      },
+      "pmv_zones": [
+        { "zone": "Z1 South", "pmv": 0.34 },
+        { "zone": "Z2 East", "pmv": 0.25 },
+        { "zone": "Z3 North", "pmv": 0.08 },
+        { "zone": "Z4 West", "pmv": 0.29 },
+        { "zone": "Z5 Core", "pmv": 0.06 }
+      ],
+      "shap_attributions": [
+        { "feature": "Suction Superheat (°C)", "phi": 0.43 },
+        { "feature": "Liquid Subcooling (°C)", "phi": 0.28 },
+        { "feature": "EXV Oscillation Index", "phi": 0.19 },
+        { "feature": "Suction Pressure (kPa)", "phi": 0.10 }
+      ],
+      "diagnosis_summary": "Refrigerant loss (~18%) collapses subcooling to 1.3 °C and drives EXV loop hunting (±18.5% oscillation, ζ = 0.34). MPC slows valve integral gain to damp cycling.",
+      "expected_response": "Subcooling must stay 5.0–7.5 °C with damping ratio ζ ≥ 0.70 so EXV settles within 10 minutes without suction oscillation."
+    },
+    {
+      "id": "ac_lowflow_freeze_guard",
+      "title": "Scenario 5: Low Evaporator Water Flow + Freeze-Protection Guard",
+      "climate": "TMY3 Shoulder Cool (14.2 °C OAT / 65% RH)",
+      "tariff_tier": "Off-Peak ($0.11 / kWh)",
+      "operating_state": "S5_LOCKOUT_GUARD",
+      "operating_state_label": "S5: Freeze-Risk Derate / Interlock Guard",
+      "stability_status": "CRITICAL_GUARD",
+      "severity": "Critical",
+      "kpis": {
+        "ac_power_kw": 29.5,
+        "baseline_ac_kw": 44.0,
+        "cooling_tons": 34.0,
+        "cop": 4.05,
+        "rated_cop": 5.15,
+        "chw_supply_c": 3.8,
+        "chw_return_c": 12.2,
+        "chw_delta_t_c": 8.4,
+        "energy_savings_pct": 14.2,
+        "pmv_variance": 0.019,
+        "physics_residual_pct": 31.4,
+        "piae_f1_pct": 94.6
+      },
+      "ac_matrix": [
+        { "metric": "Evaporator Leaving CHW Temp (CHWST)", "value": "3.8 °C", "expected": "6.5 – 8.0 °C", "deviation": "-2.7 °C (Freeze Risk)", "status": "Alarm" },
+        { "metric": "Chilled Water Loop ΔT (CHWRT − CHWST)", "value": "8.4 °C", "expected": "4.8 – 6.2 °C", "deviation": "+2.2 °C", "status": "Alarm" },
+        { "metric": "Chilled Water Flow Rate (GPM)", "value": "112 GPM", "expected": "185 – 225 GPM", "deviation": "-42 % Low Flow", "status": "Alarm" },
+        { "metric": "Evaporator Suction Saturated Temp", "value": "-0.4 °C", "expected": "2.0 – 4.5 °C", "deviation": "Sub-Zero Watch", "status": "Alarm" },
+        { "metric": "Primary CHW Pump VFD Speed", "value": "41 %", "expected": "65 – 100 %", "deviation": "Strainer Foul", "status": "Watch" },
+        { "metric": "AHU-1 Supply Air Temp (SAT)", "value": "12.1 °C", "expected": "12.8 – 14.2 °C", "deviation": "-0.7 °C", "status": "Watch" },
+        { "metric": "Compressor Stage Load", "value": "38 % Unloaded", "expected": "45 – 75 %", "deviation": "Interlock Limit", "status": "Watch" },
+        { "metric": "Condenser Saturated Pressure", "value": "810 kPa", "expected": "800 – 960 kPa", "deviation": "Nominal", "status": "Normal" }
+      ],
+      "stability": {
+        "damping_ratio": 0.48,
+        "settling_min": 24.0,
+        "cycles_per_hr": 3.6,
+        "hunting_pct": 11.2,
+        "lyapunov_margin_pct": 54.0,
+        "error_series_min": [0, 5, 10, 15, 20, 25, 30, 40, 50, 60],
+        "chw_error_c": [-1.8, -2.4, -2.7, -1.9, -1.1, -0.6, -0.3, -0.1, 0.0, 0.0],
+        "valve_travel_pct": [60, 48, 35, 32, 34, 38, 40, 41, 41, 41]
+      },
+      "load_profile": {
+        "hours": ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
+        "baseline_kw": [26, 35, 41, 44, 43, 40, 34, 25],
+        "controlled_kw": [24, 29, 31, 29.5, 29.0, 28.5, 27, 23],
+        "cap_kw": 65
+      },
+      "pmv_zones": [
+        { "zone": "Z1 South", "pmv": -0.18 },
+        { "zone": "Z2 East", "pmv": -0.21 },
+        { "zone": "Z3 North", "pmv": -0.28 },
+        { "zone": "Z4 West", "pmv": -0.19 },
+        { "zone": "Z5 Core", "pmv": -0.24 }
+      ],
+      "shap_attributions": [
+        { "feature": "CHW Flow Rate (GPM)", "phi": 0.49 },
+        { "feature": "Evaporator Leaving Temp", "phi": 0.29 },
+        { "feature": "Chilled Water ΔT", "phi": 0.14 },
+        { "feature": "Pump Differential Press", "phi": 0.08 }
+      ],
+      "diagnosis_summary": "Low CHW flow (112 GPM, likely clogged strainer) drives evaporator CHWST down to 3.8 °C. Freeze-protection governor unloads compressor & opens bypass.",
+      "expected_response": "Minimum 175 GPM flow must be maintained whenever compressor runs so CHWST stays >= 5.5 °C above freeze trip."
     }
   ],
   "assets_lifecycle": [
     {
-      "id": "asset_chiller_01",
-      "name": "Centrifugal Chiller #1 (90-Ton)",
-      "subsystem": "Chiller Plant",
+      "id": "ac_chiller_01",
+      "name": "Centrifugal Chiller #1 (90-Ton VFD)",
+      "subsystem": "Vapor Compression Plant",
       "operating_hours": 14200,
-      "rated_life_hours": 20000,
+      "rated_life_hours": 22000,
       "health_pct": 78.6,
       "rul_hours": 1420,
-      "lifecycle_curve": [
-        { "hours": 0, "health": 100 },
-        { "hours": 4000, "health": 97 },
-        { "hours": 8000, "health": 93 },
-        { "hours": 12000, "health": 86 },
-        { "hours": 14200, "health": 78.6 },
-        { "hours": 15620, "health": 60.0 }
-      ]
+      "color": "#0B192C",
+      "lifecycle_curve": [{"hours": 0, "health": 100}, {"hours": 4000, "health": 97}, {"hours": 8000, "health": 93}, {"hours": 12000, "health": 86}, {"hours": 14200, "health": 78.6}, {"hours": 15620, "health": 60}]
     },
     {
-      "id": "asset_ahu_01",
-      "name": "AHU-1 Dual-Duct VAV Unit",
-      "subsystem": "Air Handling",
+      "id": "ac_ahu_01",
+      "name": "AHU-1 Cooling Coil & Damper Box",
+      "subsystem": "Air Handling Unit",
       "operating_hours": 11500,
-      "rated_life_hours": 18000,
+      "rated_life_hours": 20000,
       "health_pct": 81.0,
       "rul_hours": 1850,
-      "lifecycle_curve": [
-        { "hours": 0, "health": 100 },
-        { "hours": 4000, "health": 96 },
-        { "hours": 8000, "health": 90 },
-        { "hours": 11500, "health": 81.0 },
-        { "hours": 13350, "health": 60.0 }
-      ]
+      "color": "#047857",
+      "lifecycle_curve": [{"hours": 0, "health": 100}, {"hours": 4000, "health": 96}, {"hours": 8000, "health": 90}, {"hours": 11500, "health": 81.0}, {"hours": 13350, "health": 60}]
     },
     {
-      "id": "asset_lift_01",
-      "name": "Traction Elevator Bank #1",
-      "subsystem": "Vertical Transport",
-      "operating_hours": 16800,
+      "id": "ac_ct_01",
+      "name": "Cooling Tower & Condenser Pump Loop",
+      "subsystem": "Heat Rejection Loop",
+      "operating_hours": 13400,
       "rated_life_hours": 20000,
-      "health_pct": 72.4,
-      "rul_hours": 640,
-      "lifecycle_curve": [
-        { "hours": 0, "health": 100 },
-        { "hours": 5000, "health": 95 },
-        { "hours": 10000, "health": 88 },
-        { "hours": 14000, "health": 80 },
-        { "hours": 16800, "health": 72.4 },
-        { "hours": 17440, "health": 60.0 }
-      ]
+      "health_pct": 85.4,
+      "rul_hours": 2480,
+      "color": "#D97706",
+      "lifecycle_curve": [{"hours": 0, "health": 100}, {"hours": 4000, "health": 97}, {"hours": 8000, "health": 94}, {"hours": 13400, "health": 85.4}, {"hours": 15880, "health": 60}]
     },
     {
-      "id": "asset_light_01",
-      "name": "Zoned LED Lighting Array",
-      "subsystem": "Lighting",
-      "operating_hours": 9200,
-      "rated_life_hours": 35000,
-      "health_pct": 96.5,
-      "rul_hours": 12400,
-      "lifecycle_curve": [
-        { "hours": 0, "health": 100 },
-        { "hours": 5000, "health": 98 },
-        { "hours": 9200, "health": 96.5 },
-        { "hours": 21600, "health": 60.0 }
-      ]
+      "id": "ac_vav_fleet",
+      "name": "VAV Zone Terminal Boxes (Zones 1–5)",
+      "subsystem": "Zone Air Distribution",
+      "operating_hours": 10800,
+      "rated_life_hours": 24000,
+      "health_pct": 92.2,
+      "rul_hours": 5600,
+      "color": "#1D4ED8",
+      "lifecycle_curve": [{"hours": 0, "health": 100}, {"hours": 5000, "health": 98}, {"hours": 10800, "health": 92.2}, {"hours": 16400, "health": 60}]
     }
   ],
   "expected_issues": [
     {
-      "id": "iss_01",
-      "scenario_id": "scn_chiller_fouling",
-      "asset": "Centrifugal Chiller #1",
-      "issue_title": "Condenser Tube Scale Fouling (CF)",
+      "id": "ac_iss_01",
+      "scenario_id": "ac_condenser_fouling",
+      "asset": "Centrifugal Chiller #1 Condenser",
+      "issue_title": "Condenser Tube Biofilm & Scale Fouling",
       "severity": "Warning",
       "rul_hours": 1420,
-      "physics_violation": "25.2% Heat Balance Residual",
-      "expected_impact": "+14.5 kW Compressor Draw",
-      "recommended_action": "Schedule chemical condenser tube descaling during weekend off-peak window."
+      "physics_violation": "25.2% Heat Balance Residual (+3.4 °C Approach)",
+      "expected_impact": "COP drops 4.95 -> 3.55 (+14.5 kW Compressor Draw)",
+      "recommended_action": "Brush-clean condenser tubes during weekend window; maintain CT fan VFD override >= 85%."
     },
     {
-      "id": "iss_02",
-      "scenario_id": "scn_elevator_bearing",
-      "asset": "Traction Elevator Bank #1",
-      "issue_title": "Traction Sheave Bearing Spall & Door Surge",
+      "id": "ac_iss_02",
+      "scenario_id": "ac_refrigerant_hunting",
+      "asset": "Chiller EXV & Refrigerant Circuit",
+      "issue_title": "Refrigerant Undercharge & EXV Loop Hunting",
       "severity": "Critical",
-      "rul_hours": 640,
-      "physics_violation": "19.6% Torque Equilibrium Drift",
-      "expected_impact": "45 A Inrush Spikes / Lateral Vibration",
-      "recommended_action": "Engage Eco-Dispatch (a_z <= 0.7 m/s^2); inspect guide-rail alignment & sheave bearing."
+      "rul_hours": 520,
+      "physics_violation": "28.6% Enthalpy Drift (Subcooling 1.3 °C, ζ = 0.34)",
+      "expected_impact": "±18.5% EXV Oscillation & 5.2 Compressor Starts/hr",
+      "recommended_action": "Perform electronic leak check on flare joints, recharge refrigerant to 6.0 °C subcooling, retune EXV PID."
     },
     {
-      "id": "iss_03",
-      "scenario_id": "scn_ahu_equity",
-      "asset": "AHU-1 Mixing Box",
-      "issue_title": "Outdoor Air Damper Actuator Seizure",
+      "id": "ac_iss_03",
+      "scenario_id": "ac_lowflow_freeze_guard",
+      "asset": "Evaporator Pump & Strainer Loop",
+      "issue_title": "Low Chilled-Water Flow / Freeze Risk",
+      "severity": "Critical",
+      "rul_hours": 410,
+      "physics_violation": "31.4% Flow-Thermal Mismatch (ΔT = 8.4 °C, 112 GPM)",
+      "expected_impact": "CHWST drops to 3.8 °C risking evaporator tube freeze trip",
+      "recommended_action": "Flush Y-strainer basket, verify differential pressure switch, keep CHWSP >= 6.8 °C."
+    },
+    {
+      "id": "ac_iss_04",
+      "scenario_id": "ac_ahu_stuck_damper",
+      "asset": "AHU-1 Outdoor Damper Actuator",
+      "issue_title": "Outdoor Air Damper Seized at 90% Open",
       "severity": "Warning",
       "rul_hours": 1850,
-      "physics_violation": "22.1% Enthalpy Mixing Error",
-      "expected_impact": "+6.5 kW Cooling Coil Overload",
-      "recommended_action": "Recalibrate OAD linkage; enable Comfort Equity PMV redistribution across Zones 1 & 4."
-    },
-    {
-      "id": "iss_04",
-      "scenario_id": "scn_nominal_sf",
-      "asset": "Chiller Evaporator Loop",
-      "issue_title": "Minor Refrigerant Sub-cooling Drift (Early Watch)",
-      "severity": "Normal",
-      "rul_hours": 4200,
-      "physics_violation": "0.8% Nominal Residual",
-      "expected_impact": "Negligible (<0.5 kW)",
-      "recommended_action": "Continue automated PI-AE monitoring; verify sight glass during routine quarterly check."
+      "physics_violation": "22.1% Psychrometric Mixing Error (+4.8 °C MAT)",
+      "expected_impact": "Cooling coil saturates at 99% open; Zone RH rises to 64%",
+      "recommended_action": "Free damper linkage actuator & recalibrate 0–10 V position feedback."
     }
   ]
 }

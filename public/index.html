@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Machine Management MVP — Firebase Auth &amp; Firestore DB</title>
+  <title>Smart Air Conditioning MVP — Live Matrices, States &amp; Stability</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,10 +11,10 @@
 
   <header class="topbar" role="banner">
     <div class="brand">
-      <div class="brand-badge" aria-hidden="true">SMM</div>
+      <div class="brand-badge" aria-hidden="true">HVAC</div>
       <div>
-        <h1>Smart Machine Management in Buildings <span class="mvp-pill">MVP Demo v1.1</span></h1>
-        <p class="subtitle">Physics-Informed FDD &bull; Hierarchical MPC Control &bull; Firebase Admin Auth &amp; Cloud Firestore DB</p>
+        <h1>Smart Air Conditioning Management <span class="mvp-pill">AC Live MVP v2.0</span></h1>
+        <p class="subtitle">Chiller &bull; Cooling Tower &bull; AHU &bull; VAV Control &bull; Firebase Admin Auth &amp; Cloud Firestore DB</p>
       </div>
     </div>
     <div class="status-cluster" aria-live="polite">
@@ -28,11 +28,11 @@
   <section id="auth-gate" class="auth-gate" aria-label="Firebase Admin Authentication">
     <div class="auth-card">
       <div class="auth-head">
-        <h2>Admin Login — Smart Building Management Portal</h2>
+        <h2>Admin Login — Smart Air Conditioning Portal</h2>
         <span id="auth-mode-pill" class="pill">Firebase Auth + Firestore Gate</span>
       </div>
       <p class="auth-desc">
-        Sign in with your Firebase Admin credentials to load live telemetry scenarios, asset lifecycle RUL curves, expected issues, and persist setpoint overrides to <b>Cloud Firestore</b>.
+        Sign in with your Firebase Admin credentials to monitor live AC thermodynamic matrices, operating states, loop stability, expected behaviour curves, and persist setpoint overrides in <b>Cloud Firestore</b>.
       </p>
       <form id="login-form" class="login-form">
         <div class="login-field">
@@ -49,23 +49,25 @@
       </form>
       <div id="login-error" class="login-error" role="alert" aria-live="assertive"></div>
       <div class="auth-hint" id="auth-hint">
-        <b>Local Demo Credentials:</b> <code>admin@iitm-smm.edu</code> / <code>Admin@123</code> (Automatically switches to Live Firebase Auth once <code>public/firebase-config.js</code> is configured).
+        <b>Admin Demo Account:</b> <code>admin@iitm-smm.edu</code> / <code>Admin@123</code> (Automatically uses Live Firebase Auth when served over HTTPS).
       </div>
     </div>
   </section>
 
-  <!-- Authenticated Dashboard View -->
+  <!-- Authenticated AC Dashboard View -->
   <div id="dashboard-shell" hidden>
-    <nav class="scenario-bar" aria-label="Real-world operational scenarios">
+    <nav class="scenario-bar" aria-label="AC operating scenarios and navigation">
       <div class="scenario-controls">
-        <label for="scenario-select"><b>Real-World Scenario:</b></label>
-        <select id="scenario-select" aria-label="Select real-world operational scenario"></select>
+        <label for="scenario-select"><b>Active AC Scenario:</b></label>
+        <select id="scenario-select" aria-label="Select air conditioning scenario"></select>
         <span id="scenario-meta" class="meta-text"></span>
       </div>
-      <div class="view-tabs" role="tablist" aria-label="Dashboard views">
-        <button role="tab" aria-selected="true" class="tab-btn active" data-tab="overview">Overview &amp; Load</button>
-        <button role="tab" aria-selected="false" class="tab-btn" data-tab="lifecycle">Lifecycle &amp; Expected Issues</button>
-        <button role="tab" aria-selected="false" class="tab-btn" data-tab="firestore">Firestore DB Inspector</button>
+      <div class="view-tabs" role="tablist" aria-label="Air conditioning views">
+        <button role="tab" aria-selected="true" class="tab-btn active" data-tab="status">Live Status &amp; Matrices</button>
+        <button role="tab" aria-selected="false" class="tab-btn" data-tab="states">States &amp; Stability</button>
+        <button role="tab" aria-selected="false" class="tab-btn" data-tab="expected">Expected Behaviour</button>
+        <button role="tab" aria-selected="false" class="tab-btn" data-tab="scenarios">Expected Scenarios</button>
+        <button role="tab" aria-selected="false" class="tab-btn" data-tab="firestore">Firestore DB</button>
       </div>
     </nav>
 
@@ -73,84 +75,98 @@
       <!-- Diagnostic Alert Banner -->
       <div id="diagnosis-banner" class="alert-banner" role="alert" aria-live="polite"></div>
 
-      <!-- KPI Strip -->
-      <section class="kpi-grid" aria-label="Key Performance Indicators">
+      <!-- Air Conditioning KPI Strip -->
+      <section class="kpi-grid" aria-label="Air Conditioning Key Performance Matrices">
         <article class="kpi-card">
-          <div class="kpi-label">Controlled Building Load</div>
-          <div class="kpi-value" id="kpi-load">-- kW</div>
-          <div class="kpi-sub" id="kpi-load-sub">vs -- kW uncontrolled</div>
+          <div class="kpi-label">AC Plant Power</div>
+          <div class="kpi-value" id="kpi-power">-- kW</div>
+          <div class="kpi-sub" id="kpi-power-sub">vs -- kW uncontrolled (-- RT)</div>
         </article>
         <article class="kpi-card">
-          <div class="kpi-label">Fleet Health Index</div>
-          <div class="kpi-value" id="kpi-health">--%</div>
-          <div class="kpi-sub" id="kpi-f1">PI-AE F1-Score: --%</div>
+          <div class="kpi-label">Plant COP (Efficiency)</div>
+          <div class="kpi-value" id="kpi-cop">--</div>
+          <div class="kpi-sub" id="kpi-cop-sub">Rated: -- COP (-- kW/RT)</div>
         </article>
         <article class="kpi-card">
-          <div class="kpi-label">Energy Cost Savings</div>
-          <div class="kpi-value kpi-good" id="kpi-savings">--%</div>
-          <div class="kpi-sub">Target &gt;15% (MPC + Tariffs)</div>
+          <div class="kpi-label">CHW Loop &Delta;T</div>
+          <div class="kpi-value" id="kpi-deltat">-- &deg;C</div>
+          <div class="kpi-sub" id="kpi-deltat-sub">Supply -- / Return -- &deg;C</div>
         </article>
         <article class="kpi-card">
-          <div class="kpi-label">Peak Demand Shaved</div>
-          <div class="kpi-value kpi-good" id="kpi-peak">--%</div>
-          <div class="kpi-sub">Target &gt;20% (Load Shedding)</div>
+          <div class="kpi-label">State &amp; Stability</div>
+          <div class="kpi-value kpi-state" id="kpi-state">--</div>
+          <div class="kpi-sub" id="kpi-stability-sub">Margin: --% | &zeta;: --</div>
         </article>
         <article class="kpi-card">
-          <div class="kpi-label">Comfort Equity Var(PMV)</div>
+          <div class="kpi-label">Zone Comfort Var(PMV)</div>
           <div class="kpi-value" id="kpi-pmv">--</div>
-          <div class="kpi-sub">Constraint: &le; 0.040</div>
+          <div class="kpi-sub" id="kpi-residual-sub">Physics Residual: --%</div>
         </article>
       </section>
 
-      <!-- TAB 1: OVERVIEW & LOAD -->
-      <section id="tab-overview" class="tab-panel active">
+      <!-- TAB 1: LIVE STATUS & MATRICES -->
+      <section id="tab-status" class="tab-panel active">
         <div class="grid-2">
           <article class="panel">
             <div class="panel-head">
-              <h2>1. Real-Time Building Load &amp; Peak Demand Shedding</h2>
-              <span class="pill">Sinergym / Tariffs</span>
+              <h2>1. Live AC Telemetry &amp; Thermodynamic Matrix</h2>
+              <span class="pill">8 Coupled Sensors</span>
             </div>
-            <p class="panel-desc">Compares uncontrolled baseline load against hierarchical MPC + 3-tier load shedding relative to the 75 kW grid penalty cap.</p>
-            <div id="chart-load" class="svg-wrap" role="img" aria-label="Building load profile chart"></div>
+            <p class="panel-desc">Real-time chiller, condenser, evaporator, and AHU readings compared against expected physical envelopes.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>AC Metric / Sensor</th>
+                    <th>Live Reading</th>
+                    <th>Expected Band</th>
+                    <th>Deviation</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ac-matrix-tbody"></tbody>
+              </table>
+            </div>
           </article>
 
           <article class="panel">
             <div class="panel-head">
-              <h2>2. Physics-Informed SHAP Diagnostic Attribution</h2>
-              <span class="pill">PI-AE + XAI</span>
+              <h2>2. Real-Time AC Cooling Power vs Peak Cap</h2>
+              <span class="pill">MPC + Demand Cap</span>
             </div>
-            <p class="panel-desc" id="physics-residual-desc">Thermodynamic &amp; mechanical residual deviation and Shapley sensor contributions.</p>
-            <div id="chart-shap" class="svg-wrap" role="img" aria-label="SHAP feature attribution chart"></div>
+            <p class="panel-desc">Compares uncontrolled AC baseline draw against hierarchical MPC + demand shedding relative to the 65 kW AC cap.</p>
+            <div id="chart-load" class="svg-wrap" role="img" aria-label="AC cooling load profile chart"></div>
           </article>
         </div>
 
         <div class="grid-2" style="margin-top: 18px;">
           <article class="panel">
             <div class="panel-head">
-              <h2>3. Inclusive AI: Multi-Zone Thermal Comfort Equity (PMV)</h2>
-              <span class="pill">ISO 7730 Equity</span>
+              <h2>3. Zone VAV Thermal Comfort Matrix (PMV)</h2>
+              <span class="pill">ISO 7730 (&le; 0.30)</span>
             </div>
-            <p class="panel-desc">Ensures solar-exposed perimeter zones (Zones 1 &amp; 4) are never starved to achieve aggregate energy savings.</p>
-            <div id="chart-pmv" class="svg-wrap" role="img" aria-label="Multi-zone PMV comfort equity chart"></div>
+            <p class="panel-desc">Balanced cooling delivery across all 5 conditioned building zones without starving perimeter windows.</p>
+            <div id="chart-pmv" class="svg-wrap" role="img" aria-label="Zone PMV thermal comfort chart"></div>
           </article>
 
           <article class="panel">
             <div class="panel-head">
-              <h2>4. Admin Setpoint Override &amp; Safety Governor</h2>
+              <h2>4. Admin AC Setpoint Override &amp; Safety Governor</h2>
               <span class="pill">Firestore Audit Log</span>
             </div>
-            <p class="panel-desc">Authenticated Admin can adjust machine setpoints. The deterministic governor enforces safety bounds and writes an immutable record to Firestore <code>override_logs</code>.</p>
+            <p class="panel-desc">Authenticated Admin can adjust AC plant setpoints. The deterministic governor enforces safety bounds and logs to Firestore <code>override_logs</code>.</p>
             <form id="override-form" class="override-form">
               <div class="form-row">
-                <label for="ov-asset">Target Asset:</label>
+                <label for="ov-asset">AC Control Loop:</label>
                 <select id="ov-asset">
-                  <option value="Centrifugal Chiller #1">Centrifugal Chiller #1 (Chilled Water SP)</option>
-                  <option value="AHU-1 Supply Fan">AHU-1 Supply Fan (VFD Speed %)</option>
-                  <option value="Traction Elevator Bank #1">Traction Elevator Bank #1 (Max Accel m/s^2)</option>
+                  <option value="Centrifugal Chiller #1 (CHW SP)">Centrifugal Chiller #1 (CHW Supply SP)</option>
+                  <option value="AHU-1 Supply Air (SAT SP)">AHU-1 Supply Air Temp (SAT SP)</option>
+                  <option value="Cooling Tower Fan (VFD %)">Cooling Tower Fan VFD (% Speed)</option>
+                  <option value="Chiller Demand Limit (% FLA)">Chiller Compressor Demand Limit (% FLA)</option>
                 </select>
               </div>
               <div class="form-row">
-                <label for="ov-value">Requested Setpoint Value:</label>
+                <label for="ov-value">Requested Setpoint:</label>
                 <input type="number" id="ov-value" step="0.1" value="7.0" required />
                 <span id="ov-unit" class="unit-hint">&deg;C (Safe: 5.5&ndash;9.0)</span>
               </div>
@@ -159,68 +175,183 @@
               </div>
             </form>
             <div id="override-feedback" class="override-feedback" aria-live="polite"></div>
-            <h3 class="sub-head">Live Override Audit Trail (Firestore: <code>override_logs</code>)</h3>
+            <h3 class="sub-head">Live AC Override Audit Trail (Firestore: <code>override_logs</code>)</h3>
             <ul id="override-log-list" class="log-list"></ul>
           </article>
         </div>
       </section>
 
-      <!-- TAB 2: LIFECYCLE & EXPECTED ISSUES -->
-      <section id="tab-lifecycle" class="tab-panel" hidden>
+      <!-- TAB 2: STATES & STABILITY -->
+      <section id="tab-states" class="tab-panel" hidden>
         <div class="grid-2">
           <article class="panel">
             <div class="panel-head">
-              <h2>Asset Lifecycle Health &amp; Remaining Useful Life (RUL)</h2>
-              <span class="pill">PdM Prognosis</span>
+              <h2>1. Air Conditioning Operating State Machine</h2>
+              <span class="pill" id="active-state-pill">Current State: --</span>
             </div>
-            <p class="panel-desc">Tracks cumulative operating hours and predicted RUL degradation trajectory against the 60% maintenance intervention threshold.</p>
-            <div id="chart-lifecycle" class="svg-wrap" role="img" aria-label="Asset lifecycle degradation curve"></div>
+            <p class="panel-desc">Tracks automatic transitions across AC operating regimes based on outdoor wet/dry-bulb load, tariff tier, and physics residuals.</p>
+            <div id="chart-state-machine" class="svg-wrap" role="img" aria-label="AC operating state machine diagram"></div>
           </article>
 
           <article class="panel">
             <div class="panel-head">
-              <h2>Fleet Asset Summary (Firestore: <code>assets_lifecycle</code>)</h2>
-              <span class="pill">4 Subsystems</span>
+              <h2>2. Closed-Loop Control Stability Trajectory</h2>
+              <span class="pill" id="stability-pill">Stability: --</span>
             </div>
+            <p class="panel-desc">Plots Chilled-Water Supply Error (&deg;C) and Expansion/Coil Valve Travel (%) over 60 minutes to verify anti-hunting damping.</p>
+            <div id="chart-stability" class="svg-wrap" role="img" aria-label="Closed-loop AC stability response chart"></div>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top: 18px;">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>3. Various AC Operating States &amp; Transition Matrix</h2>
+              <span class="pill">6 Operating Modes</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>State</th>
+                    <th>Trigger Condition</th>
+                    <th>Chiller &amp; AHU Action</th>
+                    <th>Power Band</th>
+                    <th>Mode Status</th>
+                  </tr>
+                </thead>
+                <tbody id="states-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>4. Loop Stability Matrix &amp; AC Subsystem Health</h2>
+              <span class="pill">Lyapunov &amp; RUL</span>
+            </div>
+            <div id="stability-cards" class="asset-cards" style="margin-bottom: 14px;"></div>
+            <h3 class="sub-head">AC Subsystem Remaining Useful Life (Firestore: <code>assets_lifecycle</code>)</h3>
             <div id="asset-cards" class="asset-cards"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXPECTED BEHAVIOUR -->
+      <section id="tab-expected" class="tab-panel" hidden>
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>1. Expected Physical COP Curve vs Measured Point</h2>
+              <span class="pill">Carnot / Thermodynamic Baseline</span>
+            </div>
+            <p class="panel-desc">Compares rated clean-tube AC COP across Outdoor Ambient Temp (15&ndash;42 &deg;C) against the active scenario operating point.</p>
+            <div id="chart-expected-cop" class="svg-wrap" role="img" aria-label="Expected AC COP curve versus measured point"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>2. Expected Control Response &amp; Envelope Check</h2>
+              <span class="pill">Physics Reference</span>
+            </div>
+            <div id="expected-narrative" class="expected-box"></div>
+            <h3 class="sub-head">AC Subsystem Lifecycle Degradation Curve</h3>
+            <div id="chart-lifecycle" class="svg-wrap" role="img" aria-label="AC asset lifecycle degradation curve"></div>
           </article>
         </div>
 
         <article class="panel" style="margin-top: 18px;">
           <div class="panel-head">
-            <h2>Expected Issues &amp; Predictive Maintenance Schedule (Firestore: <code>expected_issues</code>)</h2>
-            <span class="pill">Proactive Intervention</span>
+            <h2>3. Expected AC Component Behaviour Envelope Matrix</h2>
+            <span class="pill">Engineering Baseline</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Asset</th>
-                  <th>Expected Issue</th>
-                  <th>Severity</th>
-                  <th>Predicted RUL</th>
-                  <th>Physics Residual</th>
-                  <th>Expected Load Impact</th>
-                  <th>Recommended Action</th>
+                  <th>AC Component</th>
+                  <th>Expected Nominal Behaviour</th>
+                  <th>Governing Physical Relationship</th>
+                  <th>Safe Envelope</th>
+                  <th>Early Fault Signature</th>
                 </tr>
               </thead>
-              <tbody id="issues-tbody"></tbody>
+              <tbody id="expected-behaviour-tbody"></tbody>
             </table>
           </div>
         </article>
       </section>
 
-      <!-- TAB 3: FIRESTORE DB INSPECTOR -->
+      <!-- TAB 4: EXPECTED SCENARIOS -->
+      <section id="tab-scenarios" class="tab-panel" hidden>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>1. Expected AC Real-World Scenarios Matrix (Click Any Row to Simulate)</h2>
+            <span class="pill">Firestore: <code>scenarios</code></span>
+          </div>
+          <p class="panel-desc">Compare nominal operation, condenser fouling, damper seizure, refrigerant EXV hunting, and low-flow freeze protection side-by-side.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Climate &amp; Tariff</th>
+                  <th>Operating State</th>
+                  <th>AC Power / COP</th>
+                  <th>CHW &Delta;T</th>
+                  <th>Residual</th>
+                  <th>Severity</th>
+                </tr>
+              </thead>
+              <tbody id="scenarios-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="grid-2" style="margin-top: 18px;">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>2. Physics-Informed SHAP Diagnostic Attribution</h2>
+              <span class="pill">PI-AE + XAI</span>
+            </div>
+            <p class="panel-desc" id="physics-residual-desc">Thermodynamic residual deviation and top AC sensor Shapley attributions for the active scenario.</p>
+            <div id="chart-shap" class="svg-wrap" role="img" aria-label="AC SHAP sensor attribution chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>3. Expected AC Faults &amp; Mitigation Plan</h2>
+              <span class="pill">Firestore: <code>expected_issues</code></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>AC Subsystem</th>
+                    <th>Expected Issue</th>
+                    <th>Severity</th>
+                    <th>RUL</th>
+                    <th>Impact &amp; Action</th>
+                  </tr>
+                </thead>
+                <tbody id="issues-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: FIRESTORE DB -->
       <section id="tab-firestore" class="tab-panel" hidden>
         <article class="panel">
           <div class="panel-head">
-            <h2>Firebase Cloud Firestore Live Document Explorer</h2>
-            <div style="display:flex; gap:8px;">
+            <h2>Cloud Firestore Live AC Document Explorer</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="refresh-db-btn" class="btn-secondary">Refresh from Firestore DB</button>
-              <button id="seed-live-db-btn" class="btn-secondary">Admin: Push Seed Data to Firestore</button>
+              <button id="seed-live-db-btn" class="btn-secondary">Admin: Push AC Seed Data to Firestore</button>
             </div>
           </div>
-          <p class="panel-desc">Inspect the live JSON documents retrieved from Cloud Firestore collections (<code>scenarios</code>, <code>assets_lifecycle</code>, <code>expected_issues</code>, <code>override_logs</code>).</p>
+          <p class="panel-desc">Inspect live JSON documents fetched from Cloud Firestore collections (<code>scenarios</code>, <code>assets_lifecycle</code>, <code>expected_issues</code>, <code>override_logs</code>).</p>
           <div id="db-action-status" class="override-feedback" style="margin-bottom:10px;"></div>
           <div class="db-selector">
             <button class="btn-secondary db-col-btn active" data-col="scenarios">scenarios</button>
@@ -235,7 +366,7 @@
   </div>
 
   <footer class="footer" role="contentinfo">
-    M.Tech Industrial AI MVP Demo (Version A) &bull; Akash N (DA25M536) &bull; Mentor: Salma Ashraf &bull; IIT Madras &bull; WCAG 2.1 AA Compliant
+    Smart Air Conditioning MVP v2.0 &bull; Akash N (DA25M536) &bull; Mentor: Salma Ashraf &bull; IIT Madras &bull; Live Firebase Auth &amp; Firestore
   </footer>
 
   <script defer src="firebase-config.js"></script>
