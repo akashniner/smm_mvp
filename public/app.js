@@ -343,6 +343,9 @@ async function loadDataFromFirestore() {
       }
     } catch (err) {
       document.getElementById("db-action-status").textContent = `Firestore Read Error: ${err.message}`;
+      diagBanner.className = "alert-banner alert-crit";
+      diagBanner.textContent = `Firestore Read Error (${err.message}) — displaying local AC fallback data.`;
+      DB = JSON.parse(JSON.stringify(SEED_DB));
     }
   } else {
     DB = JSON.parse(JSON.stringify(SEED_DB));
