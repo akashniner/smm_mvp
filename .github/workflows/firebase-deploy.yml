@@ -25,7 +25,7 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'smart-machine-mgmt-mvp' }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'smartmachinemvp' }}
 
   deploy_live_on_main:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -37,7 +37,7 @@ jobs:
       - name: Deploy Firestore Rules & Indexes
         env:
           FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'smart-machine-mgmt-mvp' }}
+          PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'smartmachinemvp' }}
         run: |
           printf '%s' "$FIREBASE_SA_JSON" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
@@ -53,4 +53,4 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'smart-machine-mgmt-mvp' }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID || 'smartmachinemvp' }}

@@ -7,7 +7,7 @@
 #>
 
 param(
-    [string]$ProjectId = "smart-machine-mgmt-mvp",
+    [string]$ProjectId = "smartmachinemvp",
     [string]$ServiceAccountPath = ".\serviceAccountKey.json",
     [string]$AdminEmail = "admin@iitm-smm.edu",
     [string]$AdminPassword = "Admin@123"

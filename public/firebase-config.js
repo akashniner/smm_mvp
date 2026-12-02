@@ -1,9 +1,10 @@
-// Paste your Firebase Web App credentials from Firebase Console -> Project Settings -> Your Apps
+// Firebase Web App credentials for smartmachinemvp
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "smart-machine-mgmt-mvp.firebaseapp.com",
-  projectId: "smart-machine-mgmt-mvp",
-  storageBucket: "smart-machine-mgmt-mvp.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:placeholder"
+  apiKey: "AIzaSyBI9Jze-JmPY9sgjwgaS6VFBqdm6bApa4w",
+  authDomain: "smartmachinemvp.firebaseapp.com",
+  projectId: "smartmachinemvp",
+  storageBucket: "smartmachinemvp.firebasestorage.app",
+  messagingSenderId: "119047519063",
+  appId: "1:119047519063:web:5d6b59d1728b5adc8f9c12",
+  measurementId: "G-0Q6RFTYE36"
 };
