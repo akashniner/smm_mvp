@@ -1,0 +1,24 @@
+# Sensitive credentials & Firebase Service Account keys (NEVER commit these)
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+google-services.json
+.env
+.env.*
+
+# Firebase CLI cache & debug logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Python virtual environments & bytecode
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Node & OS artifacts
+node_modules/
+.DS_Store
+Thumbs.db

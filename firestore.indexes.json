@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "expected_issues",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "scenario_id", "order": "ASCENDING" },
+        { "fieldPath": "rul_hours", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "override_logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "scenario_id", "order": "ASCENDING" },
+        { "fieldPath": "timestamp", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

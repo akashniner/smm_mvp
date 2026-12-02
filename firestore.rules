@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.admin == true ||
+        request.auth.token.email == 'admin@iitm-smm.edu'
+      );
+    }
+
+    // Authenticated dashboard reads (or public demo read if desired; admin required for writes)
+    match /scenarios/{scenarioId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /assets_lifecycle/{assetId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    match /expected_issues/{issueId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    // Immutable admin setpoint override audit log
+    match /override_logs/{logId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin()
+                    && request.resource.data.keys().hasAll(['asset', 'parameter', 'value', 'timestamp', 'governor_status', 'admin_email'])
+                    && request.resource.data.value is number;
+    }
+  }
+}
